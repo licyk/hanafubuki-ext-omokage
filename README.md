@@ -1,8 +1,8 @@
 # Omokage for Hanafubuki
 
 An independent Hanafubuki extension for the [Omokage](https://github.com/licyk/Omokage)
-image interrogation workbench. Requires Hanafubuki 0.4.78 or later and Omokage
-0.2.7. The private Python dependency includes the ONNX tagger runtime; other
+image interrogation workbench. Requires Hanafubuki 0.4.79 or later and Omokage
+0.2.8. The private Python dependency includes the ONNX tagger runtime; other
 engines still require their own optional dependencies and weights.
 
 The Home tile opens all tracked groups and one Back action returns to Home.
