@@ -131,3 +131,58 @@ def test_dead_service_is_revoked_and_reopened(tmp_path):
         assert backend.server is not service and backend.server.thread.is_alive()
     finally:
         backend.shutdown(host)
+
+
+def test_concurrent_scoped_opens_share_service_without_leaking_groups(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    first_dir, second_dir = tmp_path / "first", tmp_path / "second"
+    first_dir.mkdir()
+    second_dir.mkdir()
+    first = instance(first_dir, "builtin:comfyui", "First", id="first/a")
+    second = instance(second_dir, "builtin:comfyui", "Second", id="second")
+    host = Host(tmp_path / "state", [first, second])
+    backend = Backend()
+    backend.activate(host)
+    try:
+        until(lambda: len(backend.groups) == 2)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            one = pool.submit(
+                backend.frame_call,
+                host,
+                "omokage",
+                "open",
+                {"instanceId": "second"},
+                {"instanceId": "first/a"},
+            )
+            two = pool.submit(backend.frame_call, host, "omokage", "open", {}, {"instanceId": "second"})
+            pages = [one.result(), two.result()]
+        empty = backend.frame_call(host, "omokage", "open", {}, {"instanceId": "deleted"})
+        assert len({page["serviceId"] for page in [*pages, empty]}) == 1
+        assert sum(item[0] == "register" for item in host.operations) == 1
+        queries = [
+            parse_qs(urlsplit(page["relativePath"]).fragment.split("?", 1)[1]) for page in [*pages, empty]
+        ]
+        assert [query["group"][0] for query in queries] == ["first/a", "second", "deleted"]
+        assert all("tracked" not in query for query in queries)
+        headers = {"Authorization": f"Bearer {queries[0]['access_token'][0]}"}
+        with httpx.Client(base_url=f"http://127.0.0.1:{host.port}", trust_env=False) as client:
+            for group, name in [("first/a", "First"), ("second", "Second")]:
+                assert [
+                    item["label"]
+                    for item in client.get(
+                        "/api/v1/storage/tracked", params={"group": group}, headers=headers
+                    ).json()
+                ] == [name]
+            assert (
+                client.get("/api/v1/storage/tracked", params={"group": "deleted"}, headers=headers).json()
+                == []
+            )
+            host.settings = {"autoTrack": False}
+            assert backend.refresh(host)
+            assert (
+                client.get("/api/v1/storage/tracked", params={"group": "first/a"}, headers=headers).json()
+                == []
+            )
+    finally:
+        backend.shutdown(host)

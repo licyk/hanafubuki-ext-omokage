@@ -5,10 +5,10 @@ image interrogation workbench. Requires Hanafubuki 0.4.78 or later and Omokage
 0.2.7. The private Python dependency includes the ONNX tagger runtime; other
 engines still require their own optional dependencies and weights.
 
-The Home tile opens all tracked groups. On each supported instance's management
-sections, the Omokage button opens exactly that instance's group, also when the
-instance is stopped. The extension tracks ready and available instances on
-activation and each change without owning any of their files; deleting an
+The Home tile opens all tracked groups and one Back action returns to Home.
+On each supported instance, the Omokage management section embeds the workbench
+for exactly that instance in the management window, also when the instance is
+stopped. The extension tracks ready and available instances on activation and each change without owning any of their files; deleting an
 instance or turning tracking off forgets tracking data only. An unknown group
 stays empty. The bundled app service starts on demand and stops on disable or
 shutdown, not when the user simply closes a page. An ended service's
@@ -39,7 +39,7 @@ requested caption writing in its own application code.
 ## Development
 
 Use the repository's `requirements.txt` and the matching Hanafubuki SDK.
-`python -m pytest -q`, `ruff check .`, `ruff format --check .` and
+`node --test tests/*.test.js`, `python -m pytest -q`, `ruff check .`, `ruff format --check .` and
 `python scripts/package.py` validate and package the extension.
 Pushing a stable tag matching the manifest builds and publishes the ZIP and
 `latest.json`; a manually dispatched release workflow only builds and tests.

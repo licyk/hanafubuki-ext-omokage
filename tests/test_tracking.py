@@ -58,8 +58,11 @@ def test_open_action_uses_writable_management_section_not_readonly_overview():
     pages = next(item for item in manifest["contributes"]["ui"] if item["slot"] == "pages")
     panel = next(item for item in manifest["contributes"]["ui"] if item["kind"] == "schema")
     assert panel["slot"] == "management.sections"
+    assert pages["serviceBack"] == "origin"
+    assert set(pages["homeDescription"]) == {"en", "zh"}
     action = json.loads(Path(panel["source"]).read_text(encoding="utf-8"))["blocks"][0]["actions"][0]
     assert action["open"] == {"instancePage": pages["id"]}
+    assert panel["management"]["serviceAction"] == action["id"]
 
 
 def test_only_ready_instances_are_tracked(tmp_path):
