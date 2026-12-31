@@ -6,7 +6,7 @@ image interrogation workbench. Requires Hanafubuki 0.4.78 or later and Omokage
 engines still require their own optional dependencies and weights.
 
 The Home tile opens all tracked groups. On each supported instance's management
-overview, the Omokage button opens exactly that instance's group, also when the
+sections, the Omokage button opens exactly that instance's group, also when the
 instance is stopped. The extension tracks the host's instance snapshot on
 activation and each change without owning any of their files; deleting an
 instance or turning tracking off forgets tracking data only. An unknown group

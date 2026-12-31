@@ -39,8 +39,11 @@ types = ["builtin:sd-webui", "builtin:comfyui", "builtin:invokeai", "builtin:foo
 requiresBackend = "placeholder"
 
 [[contributes.ui]]
-slot = "management.overview"
+slot = "management.sections"
 kind = "schema"
-source = "schemas/overview.json"
+source = "schemas/manage.json"
+group = "basics"
+order = 60
+icon = { lucide = "scan-eye" }
 types = ["builtin:sd-webui", "builtin:comfyui", "builtin:invokeai", "builtin:fooocus"]
 requiresBackend = "placeholder"
