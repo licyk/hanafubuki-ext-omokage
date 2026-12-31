@@ -1,5 +1,8 @@
 import json
+import zipfile
+from pathlib import Path
 
+import jsonschema
 import pytest
 from package import build, latest
 from release import UPDATE_URL, ensure_newer, release_tag, verify_assets, version_parts
@@ -49,3 +52,30 @@ def test_release_rejects_unexpected_files(assets):
     (directory / "other.zip").touch()
     with pytest.raises(ValueError, match="exactly"):
         verify_assets(directory)
+
+
+def test_manifest_schema_and_native_bundle(assets):
+    root = Path(__file__).resolve().parents[1]
+    manifest = json.loads((root / "extension.json").read_text(encoding="utf-8"))
+    schema = json.loads(
+        (root / "web/node_modules/@hanafubuki/extension-sdk/schemas/extension.schema.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    jsonschema.validate(manifest, schema)
+    assert manifest["engines"]["hanafubuki"] == ">=0.5.0"
+    with zipfile.ZipFile(assets[1]) as bundle:
+        names = set(bundle.namelist())
+        assert {
+            "extension.json",
+            "dist/index.js",
+            "dist/style.css",
+            "backend/main.py",
+            "backend/bridge.py",
+            "backend/tracking.py",
+            "requirements.txt",
+        } <= names
+        assert not any(
+            name.startswith(("web/", "ui/", "schemas/", "tests/")) or "__pycache__" in name for name in names
+        )
+        assert "hanafubuki-extension.toml" not in names

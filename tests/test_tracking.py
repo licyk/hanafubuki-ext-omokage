@@ -1,5 +1,4 @@
 import json
-import tomllib
 from pathlib import Path
 
 from tracking import FOLDERS, tracked_groups
@@ -34,9 +33,10 @@ def test_exact_support_and_resolved_core_locations(tmp_path):
     for group in groups:
         default = FOLDERS[group.id][1]
         assert group.paths == (tmp_path / group.id.removeprefix("builtin:") / default,)
-    manifest = tomllib.loads(Path("hanafubuki-extension.toml").read_text(encoding="utf-8"))
-    for entry in manifest["contributes"]["ui"]:
-        assert set(entry["types"]) == set(FOLDERS)
+    preferences = json.loads(Path("web/src/preferences.json").read_text(encoding="utf-8"))
+    defaults = {item["key"]: item["default"] for item in preferences}
+    for setting, default in FOLDERS.values():
+        assert defaults[setting] == default
 
 
 def test_user_settings_update_rename_and_remove_groups(tmp_path):
@@ -52,25 +52,6 @@ def test_user_settings_update_rename_and_remove_groups(tmp_path):
     assert tracked_groups([], settings) == ()
     assert tracked_groups(instances, {"autoTrack": False}) == ()
     assert tracked_groups(instances, {"comfyuiFolders": ""}) == ()
-
-
-def test_open_action_uses_writable_management_section_not_readonly_overview():
-    manifest = tomllib.loads(Path("hanafubuki-extension.toml").read_text(encoding="utf-8"))
-    pages = next(item for item in manifest["contributes"]["ui"] if item["slot"] == "pages")
-    panel = next(item for item in manifest["contributes"]["ui"] if item["kind"] == "schema")
-    assert panel["slot"] == "management.sections"
-    assert pages["serviceBack"] == "origin"
-    assert pages["webuiTab"] is True
-    assert panel["group"] == "resources"
-    assert panel["management"] == {
-        "serviceAction": "open",
-        "serviceControls": "none",
-        "serviceCache": "section",
-    }
-    assert set(pages["homeDescription"]) == {"en", "zh"}
-    action = json.loads(Path(panel["source"]).read_text(encoding="utf-8"))["blocks"][0]["actions"][0]
-    assert action["open"] == {"instancePage": pages["id"]}
-    assert panel["management"]["serviceAction"] == action["id"]
 
 
 def test_only_ready_instances_are_tracked(tmp_path):
