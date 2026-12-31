@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from omokage.embed import TrackedFolderGroup
+from omokage.embed import CollectionGroup, TrackedFolderGroup
 
 FOLDERS = {
     "builtin:sd-webui": ("sdWebuiFolders", "outputs"),
@@ -40,4 +40,27 @@ def tracked_groups(instances, settings):
             paths.append(path if path.is_absolute() else core / path)
         if paths:
             result.append(TrackedFolderGroup(instance["id"], instance["name"], tuple(dict.fromkeys(paths))))
+    return tuple(result)
+
+
+def collection_groups(instances, settings, tracked):
+    paths = {group.id: group.paths for group in tracked}
+    result = []
+    for instance in instances:
+        identity = instance.get("instanceIdentity")
+        if (
+            not identity
+            or instance.get("type") not in FOLDERS
+            or instance.get("availability", {}).get("state") != "available"
+            or instance.get("lifecycle", {}).get("state") != "ready"
+        ):
+            continue
+        key = instance["id"]
+        roots = paths.get(key, ())
+        reason = (
+            ""
+            if roots
+            else ("tracking_disabled" if not settings.get("autoTrack", True) else "no_directories")
+        )
+        result.append(CollectionGroup(key, identity, instance["name"], roots, reason))
     return tuple(result)

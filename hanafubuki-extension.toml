@@ -35,6 +35,7 @@ entry = "ui/index.html"
 title = { en = "Omokage", zh = "Omokage" }
 icon = { lucide = "scan-eye" }
 home = true
+webuiTab = true
 homeDescription = { en = "Interrogate images and generate captions in batches", zh = "反推图片提示词，批量生成标注" }
 serviceBack = "origin"
 types = ["builtin:sd-webui", "builtin:comfyui", "builtin:invokeai", "builtin:fooocus"]
@@ -44,8 +45,8 @@ requiresBackend = "placeholder"
 slot = "management.sections"
 kind = "schema"
 source = "schemas/manage.json"
-group = "basics"
-management = { serviceAction = "open" }
+group = "resources"
+management = { serviceAction = "open", serviceControls = "none", serviceCache = "section" }
 order = 60
 icon = { lucide = "scan-eye" }
 types = ["builtin:sd-webui", "builtin:comfyui", "builtin:invokeai", "builtin:fooocus"]

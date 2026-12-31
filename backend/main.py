@@ -7,12 +7,16 @@ from urllib.parse import urlencode, urlsplit
 
 from hanafubuki_extension import INVALID_PARAMS, REQUEST_FAILED, Handler, RpcError, run_guest
 from omokage.embed import OmokageServer
-from tracking import tracked_groups
+from tracking import collection_groups, tracked_groups
 
 
 class Backend(Handler):
     def __init__(self):
         self.lock = Lock()
+        self.refresh_lock = Lock()
+        self.revision = 0
+        self.synced_revision = -1
+        self.collections = ()
         self.wake = Event()
         self.stopping = Event()
         self.worker = None
@@ -29,22 +33,34 @@ class Backend(Handler):
         self.worker.start()
 
     def refresh(self, host):
-        try:
-            values = host.settings_get()["values"]
-            instances = host.instances_list()["instances"]
-            groups = tracked_groups(instances, values)
-        except (RpcError, OSError, ValueError):
-            return False
-        with self.lock:
-            if self.stopping.is_set():
+        with self.refresh_lock:
+            with self.lock:
+                revision = self.revision
+            try:
+                values = host.settings_get()["values"]
+                instances = host.instances_list()["instances"]
+                groups = tracked_groups(instances, values)
+                collections = collection_groups(instances, values, groups)
+            except (RpcError, OSError, ValueError):
+                with self.lock:
+                    self.synced_revision = -1
+                    if self.server is not None:
+                        self.server.pause_collections()
                 return False
-            if self.server is not None:
-                try:
-                    self.server.replace_tracked_folders(groups)
-                except ValueError:
+            with self.lock:
+                if self.stopping.is_set() or revision != self.revision:
                     return False
-            self.groups = groups
-        return True
+                if self.server is not None:
+                    try:
+                        self.server.replace_tracked_folders(groups)
+                        self.server.replace_collections(collections)
+                    except ValueError:
+                        self.server.pause_collections()
+                        return False
+                self.groups = groups
+                self.collections = collections
+                self.synced_revision = revision
+            return True
 
     def watch(self, host):
         reported = False
@@ -65,6 +81,10 @@ class Backend(Handler):
 
     def notification(self, host, method, params):
         if method == "event" and params.get("topic") in {"instance", "settings"}:
+            with self.lock:
+                self.revision += 1
+                if self.server is not None:
+                    self.server.pause_collections()
             self.wake.set()
 
     def frame_call(self, host, frame, method, params, context):
@@ -72,15 +92,23 @@ class Backend(Handler):
             raise RpcError(INVALID_PARAMS, "Unknown Omokage frame action")
         # Scoping comes only from the host's mounted frame context, not a caller-supplied ID.
         instance_id = context.get("instanceId")
+        identity = context.get("instanceIdentity")
+        if instance_id is not None and (
+            not isinstance(identity, str) or not identity or not self.refresh(host)
+        ):
+            raise RpcError(REQUEST_FAILED, "The current instance collection cannot be verified")
         with self.lock:
             if self.stopping.is_set():
                 raise RpcError(REQUEST_FAILED, "Omokage is stopping")
+            if instance_id is not None and self.synced_revision != self.revision:
+                raise RpcError(REQUEST_FAILED, "The current instance collection cannot be verified")
             self.discard_dead_service(host)
             if self.server is None:
                 token = token_urlsafe(32)
-                server = OmokageServer(self.data_dir, token=token)
+                server = OmokageServer(self.data_dir, token=token, collection_views=True)
                 try:
                     server.replace_tracked_folders(self.groups)
+                    server.replace_collections(self.collections)
                     server.start()
                     service_id = host.webview_register_service(urlsplit(server.url).port)
                 except Exception:
@@ -88,8 +116,16 @@ class Backend(Handler):
                     raise
                 self.server, self.service_id, self.token = server, service_id, token
                 self.wake.set()
-            query = {"group": instance_id} if instance_id is not None else {"tracked": "1"}
-            query["access_token"] = self.token
+            if instance_id is not None:
+                try:
+                    ticket = self.server.issue_collection_view(instance_id, identity)
+                except ValueError as exc:
+                    raise RpcError(
+                        REQUEST_FAILED, "The current instance collection cannot be verified"
+                    ) from exc
+                query = {"collection": "1", "collection_ticket": ticket}
+            else:
+                query = {"tracked": "1", "access_token": self.token}
             return {"serviceId": self.service_id, "relativePath": "/#/inspect?" + urlencode(query)}
 
     def discard_dead_service(self, host):

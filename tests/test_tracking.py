@@ -8,6 +8,7 @@ from tracking import FOLDERS, tracked_groups
 def instance(root, family, name=None, **changes):
     return {
         "id": family,
+        "instanceIdentity": "identity-" + changes.get("id", family),
         "type": family,
         "name": name or family,
         "availability": {"state": "available"},
@@ -59,6 +60,13 @@ def test_open_action_uses_writable_management_section_not_readonly_overview():
     panel = next(item for item in manifest["contributes"]["ui"] if item["kind"] == "schema")
     assert panel["slot"] == "management.sections"
     assert pages["serviceBack"] == "origin"
+    assert pages["webuiTab"] is True
+    assert panel["group"] == "resources"
+    assert panel["management"] == {
+        "serviceAction": "open",
+        "serviceControls": "none",
+        "serviceCache": "section",
+    }
     assert set(pages["homeDescription"]) == {"en", "zh"}
     action = json.loads(Path(panel["source"]).read_text(encoding="utf-8"))["blocks"][0]["actions"][0]
     assert action["open"] == {"instancePage": pages["id"]}
