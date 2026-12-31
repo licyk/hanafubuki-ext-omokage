@@ -1,13 +1,13 @@
 schema = 1
 id = "io.github.licyk.omokage"
 name = { en = "Omokage", zh = "Omokage" }
-version = "0.1.1"
+version = "0.1.2"
 publisher = "licyk"
 license = "AGPL-3.0-only"
 description = { en = "Interrogate and caption the images belonging to managed WebUI instances.", zh = "查看并反推宿主管理的 WebUI 实例生成的图像。" }
 
 [engines]
-hanafubuki = ">=0.4.79, <0.5"
+hanafubuki = ">=0.4.80, <0.5"
 api = 2
 
 [update]

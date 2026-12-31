@@ -1,1 +1,1 @@
-omokage[tags]==0.2.8
+omokage[tags]==0.2.9
