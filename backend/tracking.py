@@ -22,7 +22,7 @@ def tracked_groups(instances, settings):
             continue
         if instance.get("availability", {}).get("state") != "available":
             continue
-        if instance.get("lifecycle", {}).get("state") == "deleting":
+        if instance.get("lifecycle", {}).get("state") != "ready":
             continue
         core_text = instance.get("components", {}).get("core", {}).get("path")
         if not core_text:

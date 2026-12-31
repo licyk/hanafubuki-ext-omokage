@@ -60,3 +60,9 @@ def test_open_action_uses_writable_management_section_not_readonly_overview():
     assert panel["slot"] == "management.sections"
     action = json.loads(Path(panel["source"]).read_text(encoding="utf-8"))["blocks"][0]["actions"][0]
     assert action["open"] == {"instancePage": pages["id"]}
+
+
+def test_only_ready_instances_are_tracked(tmp_path):
+    for state in ("created", "installing", "installFailed", "deleting"):
+        assert not tracked_groups([instance(tmp_path, "builtin:comfyui", lifecycle={"state": state})], {})
+    assert tracked_groups([instance(tmp_path, "builtin:comfyui", lifecycle={"state": "ready"})], {})

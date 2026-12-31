@@ -56,8 +56,12 @@ class Backend(Handler):
                     "warn", "Could not synchronize image directories; retaining the last successful snapshot"
                 )
             reported = not synchronized
-            # A failed read is not an empty instance list. Retry even if no more events arrive.
-            self.wake.wait(None if synchronized else 5)
+            with self.lock:
+                self.discard_dead_service(host)
+                running = self.server is not None
+            # A failed read is not an empty list. Retry it even without more events.
+            # A live service also needs its registration revoked if its thread exits.
+            self.wake.wait(5 if running or not synchronized else None)
 
     def notification(self, host, method, params):
         if method == "event" and params.get("topic") in {"instance", "settings"}:
@@ -71,6 +75,7 @@ class Backend(Handler):
         with self.lock:
             if self.stopping.is_set():
                 raise RpcError(REQUEST_FAILED, "Omokage is stopping")
+            self.discard_dead_service(host)
             if self.server is None:
                 token = token_urlsafe(32)
                 server = OmokageServer(self.data_dir, token=token)
@@ -82,22 +87,30 @@ class Backend(Handler):
                     server.stop()
                     raise
                 self.server, self.service_id, self.token = server, service_id, token
+                self.wake.set()
             query = {"group": instance_id} if instance_id is not None else {"tracked": "1"}
             query["access_token"] = self.token
             return {"serviceId": self.service_id, "relativePath": "/#/inspect?" + urlencode(query)}
+
+    def discard_dead_service(self, host):
+        if self.server is not None and (self.server.thread is None or not self.server.thread.is_alive()):
+            self.close_service(host)
+
+    def close_service(self, host):
+        if self.service_id is not None:
+            try:
+                host.webview_unregister_service(self.service_id)
+            except RpcError:
+                pass
+        if self.server is not None:
+            self.server.stop()
+        self.server = self.service_id = self.token = None
 
     def shutdown(self, host):
         self.stopping.set()
         self.wake.set()
         with self.lock:
-            if self.service_id is not None:
-                try:
-                    host.webview_unregister_service(self.service_id)
-                except RpcError:
-                    pass
-            if self.server is not None:
-                self.server.stop()
-            self.server = self.service_id = self.token = None
+            self.close_service(host)
         if self.worker is not None:
             self.worker.join(timeout=3)
 

@@ -35,7 +35,8 @@ class Host:
     def webview_register_service(self, port):
         self.port = port
         self.operations.append(("register", port))
-        return "registered-service-id"
+        number = sum(item[0] == "register" for item in self.operations)
+        return "registered-service-id" if number == 1 else f"registered-service-id-{number}"
 
     def webview_unregister_service(self, service_id):
         self.operations.append(("unregister", service_id))
@@ -111,3 +112,22 @@ def test_actual_service_and_snapshot_lifecycle(tmp_path):
         pytest.raises((httpx.ConnectError, httpx.ConnectTimeout)),
     ):
         client.get(base + "/api/v1/health", headers=headers)
+
+
+def test_dead_service_is_revoked_and_reopened(tmp_path):
+    host = Host(tmp_path, [])
+    backend = Backend()
+    backend.activate(host)
+    try:
+        page = backend.frame_call(host, "omokage", "open", {}, {})
+        service = backend.server
+        service.stop()
+        backend.notification(host, "event", {"topic": "instance"})
+        until(lambda: backend.server is None)
+        assert ("unregister", page["serviceId"]) in host.operations
+        restarted = backend.frame_call(host, "omokage", "open", {}, {})
+        assert restarted["serviceId"] != page["serviceId"]
+        assert restarted["relativePath"] != page["relativePath"]
+        assert backend.server is not service and backend.server.thread.is_alive()
+    finally:
+        backend.shutdown(host)

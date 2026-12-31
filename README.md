@@ -7,11 +7,12 @@ engines still require their own optional dependencies and weights.
 
 The Home tile opens all tracked groups. On each supported instance's management
 sections, the Omokage button opens exactly that instance's group, also when the
-instance is stopped. The extension tracks the host's instance snapshot on
+instance is stopped. The extension tracks ready and available instances on
 activation and each change without owning any of their files; deleting an
 instance or turning tracking off forgets tracking data only. An unknown group
 stays empty. The bundled app service starts on demand and stops on disable or
-shutdown, not when the user simply closes a page.
+shutdown, not when the user simply closes a page. An ended service's
+registration is revoked; the next opening starts a fresh service.
 
 Supported built-in types and their default output folders relative to the
 resolved core component:
