@@ -1,0 +1,46 @@
+schema = 1
+id = "io.github.licyk.omokage"
+name = { en = "Omokage", zh = "Omokage" }
+version = "0.1.0"
+publisher = "licyk"
+license = "AGPL-3.0-only"
+description = { en = "Interrogate and caption the images belonging to managed WebUI instances.", zh = "查看并反推宿主管理的 WebUI 实例生成的图像。" }
+
+[engines]
+hanafubuki = ">=0.4.78, <0.5"
+api = 2
+
+[update]
+url = "https://github.com/licyk/hanafubuki-ext-omokage/releases/latest/download/latest.json"
+
+[backend]
+python = "backend/main.py"
+requirements = "requirements.txt"
+useBundledSdk = true
+
+[permissions]
+instances = "read"
+processes = true
+network = ["127.0.0.1", "huggingface.co"]
+
+[contributes]
+settings = "schemas/settings.json"
+settingsOverview = { icon = { lucide = "settings-2" }, order = 10 }
+
+[[contributes.ui]]
+slot = "pages"
+kind = "frame"
+id = "omokage"
+entry = "ui/index.html"
+title = { en = "Omokage", zh = "Omokage" }
+icon = { lucide = "scan-eye" }
+home = true
+types = ["builtin:sd-webui", "builtin:comfyui", "builtin:invokeai", "builtin:fooocus"]
+requiresBackend = "placeholder"
+
+[[contributes.ui]]
+slot = "management.overview"
+kind = "schema"
+source = "schemas/overview.json"
+types = ["builtin:sd-webui", "builtin:comfyui", "builtin:invokeai", "builtin:fooocus"]
+requiresBackend = "placeholder"

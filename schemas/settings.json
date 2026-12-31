@@ -1,0 +1,97 @@
+[
+  {
+    "key": "autoTrack",
+    "kind": "boolean",
+    "default": true,
+    "label": {
+      "kind": "literal",
+      "text": {
+        "en": "Track supported instances automatically",
+        "zh": "自动追踪受支持的实例"
+      }
+    },
+    "help": {
+      "kind": "literal",
+      "text": {
+        "en": "Disabling tracking removes directory groups, but does not touch any files.",
+        "zh": "关闭追踪仅移除目录分组，不会修改或删除文件。"
+      }
+    }
+  },
+  {
+    "key": "sdWebuiFolders",
+    "kind": "text",
+    "default": "outputs",
+    "label": {
+      "kind": "literal",
+      "text": {
+        "en": "Stable Diffusion WebUI output folders",
+        "zh": "Stable Diffusion WebUI 输出目录"
+      }
+    },
+    "help": {
+      "kind": "literal",
+      "text": {
+        "en": "Separate paths with semicolons. Relative paths start at the core component; absolute paths can be used for shared outputs. Empty disables this family.",
+        "zh": "使用分号分隔路径。相对路径基于 core 组件，绝对路径可用于共享输出。留空时不追踪该类型。"
+      }
+    }
+  },
+  {
+    "key": "comfyuiFolders",
+    "kind": "text",
+    "default": "output",
+    "label": {
+      "kind": "literal",
+      "text": {
+        "en": "ComfyUI output folders",
+        "zh": "ComfyUI 输出目录"
+      }
+    },
+    "help": {
+      "kind": "literal",
+      "text": {
+        "en": "Separate paths with semicolons. Relative paths start at the core component; absolute paths can be used for shared outputs. Empty disables this family.",
+        "zh": "使用分号分隔路径。相对路径基于 core 组件，绝对路径可用于共享输出。留空时不追踪该类型。"
+      }
+    }
+  },
+  {
+    "key": "invokeaiFolders",
+    "kind": "text",
+    "default": "outputs/images",
+    "label": {
+      "kind": "literal",
+      "text": {
+        "en": "InvokeAI output folders",
+        "zh": "InvokeAI 输出目录"
+      }
+    },
+    "help": {
+      "kind": "literal",
+      "text": {
+        "en": "Separate paths with semicolons. Relative paths start at the core component; absolute paths can be used for shared outputs. Empty disables this family.",
+        "zh": "使用分号分隔路径。相对路径基于 core 组件，绝对路径可用于共享输出。留空时不追踪该类型。"
+      }
+    }
+  },
+  {
+    "key": "fooocusFolders",
+    "kind": "text",
+    "default": "outputs",
+    "label": {
+      "kind": "literal",
+      "text": {
+        "en": "Fooocus output folders",
+        "zh": "Fooocus 输出目录"
+      }
+    },
+    "help": {
+      "kind": "literal",
+      "text": {
+        "en": "Separate paths with semicolons. Relative paths start at the core component; absolute paths can be used for shared outputs. Empty disables this family.",
+        "zh": "使用分号分隔路径。相对路径基于 core 组件，绝对路径可用于共享输出。留空时不追踪该类型。"
+      }
+    }
+  }
+]

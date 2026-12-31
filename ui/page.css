@@ -1,0 +1,2 @@
+body { display: grid; place-items: center; min-height: 100%; }
+main { width: min(460px, calc(100% - 32px)); padding: 24px; }

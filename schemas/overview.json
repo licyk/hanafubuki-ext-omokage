@@ -1,0 +1,34 @@
+{
+  "id": "omokage-overview",
+  "title": {
+    "kind": "literal",
+    "text": {
+      "en": "Omokage",
+      "zh": "Omokage"
+    }
+  },
+  "icon": {
+    "lucide": "scan-eye"
+  },
+  "blocks": [
+    {
+      "id": "open-omokage",
+      "kind": "actions",
+      "actions": [
+        {
+          "id": "open",
+          "label": {
+            "kind": "literal",
+            "text": {
+              "en": "Interrogate instance images",
+              "zh": "反推实例图片"
+            }
+          },
+          "open": {
+            "instancePage": "omokage"
+          }
+        }
+      ]
+    }
+  ]
+}
