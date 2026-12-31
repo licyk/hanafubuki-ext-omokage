@@ -40,6 +40,8 @@ Files remain owned by the instance and are not deleted by tracking changes.
 
 ## Development
 
-Use the repository's `requirements.txt`, `hanafubuki-extension==0.5.0` and the matching official npm SDK. Run `npm ci --prefix web`, `npm run build --prefix web`, `npm run test --prefix web`, `npm run test:bundle --prefix web`, `python -m pytest -q`, `ruff check .`, `ruff format --check .` and `python scripts/package.py --out release` to validate and package the extension.
+Use the repository's `requirements.txt`, `hanafubuki-extension==0.5.0` and the matching official npm SDK. The test tools are `pytest`, `ruff`, `jsonschema`, and `playwright`; install its Chromium with `python -m playwright install chromium` (or use an installed Edge browser by setting `OMOKAGE_E2E_CHANNEL=msedge`). Run `npm ci --prefix web`, `npm run build --prefix web`, `npm run test --prefix web`, `npm run test:bundle --prefix web`, `python -m pytest -q`, `ruff check .`, `ruff format --check .` and `python scripts/package.py --out release` to validate and package the extension.
 Pushing a stable tag matching the manifest builds and publishes the ZIP and
 `latest.json`; a manually dispatched release workflow only builds and tests.
+
+The browser regression mounts the real published workbench in a cross-site iframe and verifies authenticated Blob previews for both global and scoped collections without cookies or external model requests.
