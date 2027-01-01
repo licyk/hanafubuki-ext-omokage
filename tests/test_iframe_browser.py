@@ -9,6 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+
 from test_backend import Running, until
 from test_tracking import instance
 

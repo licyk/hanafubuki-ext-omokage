@@ -7,9 +7,10 @@ from secrets import token_urlsafe
 from threading import Event, Lock, Thread
 from urllib.parse import urlencode, urlsplit
 
-from bridge import RECONCILE_INTERVAL, ProtectedApp, project_instances, watch_events
 from hanafubuki_sdk import HostClient
 from omokage.embed import OmokageServer
+
+from bridge import RECONCILE_INTERVAL, ProtectedApp, project_instances, watch_events
 from tracking import collection_groups, tracked_groups
 
 

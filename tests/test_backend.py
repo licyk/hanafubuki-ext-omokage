@@ -7,12 +7,13 @@ from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pytest
-from bridge import project_instances, watch_events
 from hanafubuki_sdk import HostClient
-from main import Backend
 from PIL import Image
-from test_tracking import instance
 from websockets.sync.server import serve
+
+from bridge import project_instances, watch_events
+from main import Backend
+from test_tracking import instance
 
 TOKEN = "mock-host-token"
 

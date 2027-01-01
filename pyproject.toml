@@ -5,3 +5,5 @@ pythonpath = ["backend", "scripts"]
 [tool.ruff]
 line-length = 110
 target-version = "py311"
+# Identify the actual Python source roots, not generated release directories.
+src = ["backend", "scripts", "tests"]

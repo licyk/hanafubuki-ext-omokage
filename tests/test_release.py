@@ -4,8 +4,8 @@ from pathlib import Path
 
 import jsonschema
 import pytest
-from package import build, latest
 
+from package import build, latest
 from release import UPDATE_URL, ensure_newer, release_tag, verify_assets, version_parts
 
 
