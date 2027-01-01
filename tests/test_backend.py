@@ -1,4 +1,5 @@
 import json
+import socket
 import time
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -130,6 +131,39 @@ def url_query(url):
     parsed = urlsplit(url)
     assert parsed.scheme == "http" and parsed.hostname == "127.0.0.1" and parsed.query == ""
     return parse_qs(parsed.fragment.split("?", 1)[1])
+
+
+def test_sdk_loopback_binding_and_proxy_bypass_preserve_entry_auth(tmp_path, monkeypatch):
+    host = HostBridge(tmp_path, [])
+    backend = Backend(host.sdk)
+
+    def fail_lookup(*_args, **_kwargs):
+        pytest.fail("Binding the literal loopback address must not resolve its name")
+
+    try:
+        monkeypatch.setattr(socket, "getfqdn", fail_lookup)
+        monkeypatch.setenv("http_proxy", "http://127.0.0.1:1")
+        monkeypatch.setenv("HTTP_PROXY", "http://127.0.0.1:1")
+        monkeypatch.setenv("no_proxy", "")
+        monkeypatch.setenv("NO_PROXY", "")
+        assert host.sdk.get_settings() == {}  # SDK bypasses proxy for literal Host Bridge IP.
+        server = backend.create_server(port=0)
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            assert server.server_name == "127.0.0.1"
+            assert server.server_address == ("127.0.0.1", server.server_port)
+            with httpx.Client(base_url=f"http://127.0.0.1:{server.server_port}", trust_env=False) as client:
+                assert client.get("/health").status_code == 200
+                assert client.get("/entry").status_code == 403
+                assert client.post("/reconcile").status_code == 403
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(3)
+    finally:
+        backend.shutdown()
+        host.close()
 
 
 def test_actual_service_and_snapshot_lifecycle(tmp_path):

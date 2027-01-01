@@ -1,7 +1,7 @@
 # Omokage for Hanafubuki
 
 An independent Hanafubuki extension for the [Omokage](https://github.com/licyk/Omokage)
-image interrogation workbench. Requires Hanafubuki 0.5.3 or later (extension system v2) and Omokage
+image interrogation workbench. Requires Hanafubuki 0.5.4 or later (extension system v2) and Omokage
 0.2.9. The private Python dependency includes the ONNX tagger runtime; other
 engines still require their own optional dependencies and weights.
 
@@ -35,7 +35,8 @@ issued only for a currently verified host identity. An instance page browses the
 complete scoped output collection, supports pagination, selection and scoped
 interrogation jobs, with caption writing opt-in. The page never receives the
 global token. Removal, identity changes and directory changes revoke access.
-If a host detaches the management iframe while caching its Vue section, the
+Hanafubuki 0.5.4 keeps recently used management sections mounted with the iframe
+connected. If the management iframe is ever detached while caching its Vue section, the
 scoped view obtains a fresh ticket on reactivation; it never reuses a consumed
 ticket or falls back to the global library. Detached iframe browsing state
 cannot be preserved by Vue component caching alone.
@@ -44,7 +45,7 @@ Files remain owned by the instance and are not deleted by tracking changes.
 
 ## Development
 
-Use the repository's `requirements.txt`, `hanafubuki-extension==0.5.3` and the matching official npm SDK. The test tools are `pytest`, `ruff`, `jsonschema`, and `playwright`; install its Chromium with `python -m playwright install chromium` (or use an installed Edge browser by setting `OMOKAGE_E2E_CHANNEL=msedge`). Run `npm ci --prefix web`, `npm run build --prefix web`, `npm run test --prefix web`, `npm run test:bundle --prefix web`, `python -m pytest -q`, `ruff check .`, `ruff format --check .` and `python scripts/package.py --out release` to validate and package the extension.
+Use the repository's `requirements.txt`, `hanafubuki-extension==0.5.4` and the matching official npm SDK. The test tools are `pytest`, `ruff`, `jsonschema`, and `playwright`; install its Chromium with `python -m playwright install chromium` (or use an installed Edge browser by setting `OMOKAGE_E2E_CHANNEL=msedge`). Run `npm ci --prefix web`, `npm run build --prefix web`, `npm run test --prefix web`, `npm run test:bundle --prefix web`, `python -m pytest -q`, `ruff check .`, `ruff format --check .` and `python scripts/package.py --out release` to validate and package the extension.
 Pushing a stable tag matching the manifest builds and publishes the ZIP and
 `latest.json`; a manually dispatched release workflow only builds and tests.
 
