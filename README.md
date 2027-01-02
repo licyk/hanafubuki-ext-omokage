@@ -2,7 +2,7 @@
 
 An independent Hanafubuki extension for the [Omokage](https://github.com/licyk/Omokage)
 image interrogation workbench. Requires Hanafubuki 0.5.4 or later (extension system v2) and Omokage
-0.2.9. The private Python dependency includes the ONNX tagger runtime; other
+0.2.10. The private Python dependency includes the ONNX tagger runtime; other
 engines still require their own optional dependencies and weights.
 
 The Home tile opens a persistent global WebUI tab with all tracked groups, managed by the host tab menu. Instance resource sections use the host-managed scoped component cache.
@@ -11,7 +11,7 @@ for exactly that instance in the management window, also when the instance is
 stopped. The extension tracks ready and available instances on activation and each change without owning any of their files; deleting an
 instance or turning tracking off forgets tracking data only. An unverified or removed instance cannot receive a view ticket. Empty tracked directories remain an empty scoped view. The bundled app service starts on demand and stops on disable or
 shutdown, not when the user simply closes a page. Changes are synchronized from Host Bridge events and a bounded two-second authoritative snapshot fallback. An ended service's
-URL is retired; the next opening starts a fresh service.
+URL is retired; the next opening starts a fresh service. Shutdown is bounded; a timed-out worker stays owned until a later stop can reap it.
 
 Supported built-in types and their default output folders relative to the
 resolved core component:

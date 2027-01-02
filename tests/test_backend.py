@@ -2,12 +2,14 @@ import json
 import socket
 import time
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Event, Thread
 from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pytest
+import uvicorn
 from hanafubuki_sdk import HostClient
 from PIL import Image
 from websockets.sync.server import serve
@@ -245,6 +247,69 @@ def test_dead_service_is_revoked_and_reopened(tmp_path):
         assert running.backend.server is not service and running.backend.server.thread.is_alive()
     finally:
         running.close()
+
+
+def test_shutdown_timeout_preserves_owner_and_allows_restart(tmp_path, monkeypatch):
+    host = HostBridge(tmp_path, [])
+    backend = Backend(host.sdk)
+    entered, release = Event(), Event()
+    serve_actual = uvicorn.Server.run
+
+    def stall_after_serving(server, *args, **kwargs):
+        serve_actual(server, *args, **kwargs)
+        entered.set()
+        release.wait(10)
+
+    monkeypatch.setattr(uvicorn.Server, "run", stall_after_serving)
+    try:
+        assert backend.refresh()
+        old_entry = backend.entry()["url"]
+        owner = backend.server
+        token = backend.token
+        thread = owner.thread
+        with httpx.Client(base_url=owner.url, trust_env=False) as client:
+            assert (
+                client.get("/api/v1/storage/tracked", headers={"Authorization": f"Bearer {token}"}).json()
+                == []
+            )
+        owner.server.should_exit = True
+        assert entered.wait(5)
+        before = time.monotonic()
+        # Exercise the real published Omokage stop, with a shorter deadline just for the test.
+        with monkeypatch.context() as patch:
+            patch.setattr(owner, "stop", partial(owner.stop, timeout=0.05))
+            with pytest.raises(TimeoutError):
+                backend.close_service()
+        assert time.monotonic() - before < 2
+        assert backend.server is owner and backend.token == token
+        assert owner.thread is thread and thread.is_alive()
+        with pytest.raises(RuntimeError, match="stopping"):
+            owner.start()
+        release.set()
+        backend.close_service()
+        assert backend.server is None and backend.token is None
+        assert owner.thread is None and owner.socket.fileno() == -1
+        monkeypatch.setattr(uvicorn.Server, "run", serve_actual)
+        new_entry = backend.entry()["url"]
+        assert new_entry != old_entry and backend.server is not owner and backend.token != token
+        with httpx.Client(base_url=backend.server.url, trust_env=False) as client:
+            assert (
+                client.get(
+                    "/api/v1/storage/tracked", headers={"Authorization": f"Bearer {token}"}
+                ).status_code
+                == 401
+            )
+            assert (
+                client.get(
+                    "/api/v1/storage/tracked", headers={"Authorization": f"Bearer {backend.token}"}
+                ).json()
+                == []
+            )
+    finally:
+        release.set()
+        backend.shutdown()
+        host.close()
+    assert backend.server is None and backend.token is None
 
 
 def test_concurrent_scoped_opens_share_service_without_leaking_groups(tmp_path):
