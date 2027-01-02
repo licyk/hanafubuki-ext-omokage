@@ -52,6 +52,11 @@ async function save(key: string, next: unknown) {
   } catch { if (alive) failed.value = true; }
   finally { clearTimeout(timeout); if (alive) saving.value = false; }
 }
+function commitDraft(key: string) {
+  // The host BaseInput commit event carries no value; update:modelValue owns the draft.
+  const draft = drafts.value[key];
+  if (draft !== undefined) return save(key, draft);
+}
 onMounted(load);
 onBeforeUnmount(() => { alive = false; controller?.abort(); });
 </script>
@@ -69,7 +74,7 @@ onBeforeUnmount(() => { alive = false; controller?.abort(); });
         <BaseInput v-else type="text" :id="'omokage-' + item.key" :model-value="drafts[item.key] ?? String(value(item))"
           :aria-label="item.label.text[lang]" :disabled="loading || saving"
           @update:model-value="(next: string | number | null) => drafts[item.key] = String(next ?? '')"
-          @commit="(next: string | number | null) => save(item.key, String(next ?? ''))" />
+          @commit="commitDraft(item.key)" />
       </SettingsRow>
     </SettingsGroup>
   </section>
