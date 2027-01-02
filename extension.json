@@ -9,7 +9,7 @@
     "en": "Interrogate and caption the images belonging to managed WebUI instances.",
     "zh": "反推和标注受管理的 WebUI 实例生成的图像"
   },
-  "engines": {"hanafubuki": ">=0.5.4", "sdk": ">=0.5.4"},
+  "engines": {"hanafubuki": ">=0.5.5", "sdk": ">=0.5.5"},
   "frontend": {"entry": "dist/index.js", "style": "dist/style.css"},
   "backend": {"runtime": "python", "entry": "backend/main.py", "requirements": "requirements.txt", "sdWebuiAllInOne": false},
   "update": {"url": "https://github.com/licyk/hanafubuki-ext-omokage/releases/latest/download/latest.json"}

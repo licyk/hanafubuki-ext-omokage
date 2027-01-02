@@ -64,7 +64,7 @@ def test_manifest_schema_and_native_bundle(assets):
         )
     )
     jsonschema.validate(manifest, schema)
-    assert manifest["engines"]["hanafubuki"] == ">=0.5.4"
+    assert manifest["engines"] == {"hanafubuki": ">=0.5.5", "sdk": ">=0.5.5"}
     with zipfile.ZipFile(assets[1]) as bundle:
         names = set(bundle.namelist())
         assert {
